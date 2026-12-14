@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "ovBudget",
+  "position": {
+    "x": 640,
+    "y": 460,
+    "z": 11000,
+    "width": 630,
+    "height": 250,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Budgetten"
+                    }
+                  },
+                  "Property": "Hoofdcategorie"
+                }
+              },
+              "queryRef": "Budgetten.Hoofdcategorie",
+              "nativeQueryRef": "Hoofdcategorie"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Budget"
+                }
+              },
+              "queryRef": "Transacties.Budget",
+              "nativeQueryRef": "Budget"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Totale kosten"
+                }
+              },
+              "queryRef": "Transacties.Totale kosten",
+              "nativeQueryRef": "Totale kosten"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Transacties"
+                  }
+                },
+                "Property": "Totale kosten"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Budget vs besteed'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "ovKpi5",
+  "position": {
+    "x": 1060,
+    "y": 80,
+    "z": 7000,
+    "width": 200,
+    "height": 100,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Spaarquote"
+                }
+              },
+              "queryRef": "Transacties.Spaarquote",
+              "nativeQueryRef": "Spaarquote"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

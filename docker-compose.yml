@@ -1,0 +1,11 @@
+services:
+  boekhouding:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8765:8765"
+    environment:
+      PASSWORD: ${PASSWORD:?Zet PASSWORD als environment variable in de Portainer-stack}
+    volumes:
+      - /opt/boekhouding:/data   # boekhouding.db staat hier op de VPS, buiten de container

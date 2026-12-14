@@ -1,0 +1,154 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "txTabel",
+  "position": {
+    "x": 10,
+    "y": 100,
+    "z": 6000,
+    "width": 1260,
+    "height": 610,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Datum"
+                }
+              },
+              "queryRef": "Transacties.Datum",
+              "nativeQueryRef": "Datum"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Tijd"
+                }
+              },
+              "queryRef": "Transacties.Tijd",
+              "nativeQueryRef": "Tijd"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Omschrijving"
+                }
+              },
+              "queryRef": "Transacties.Omschrijving",
+              "nativeQueryRef": "Omschrijving"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Sectie"
+                }
+              },
+              "queryRef": "Transacties.Sectie",
+              "nativeQueryRef": "Sectie"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Hoofdcategorie"
+                }
+              },
+              "queryRef": "Transacties.Hoofdcategorie",
+              "nativeQueryRef": "Hoofdcategorie"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Subcategorie"
+                }
+              },
+              "queryRef": "Transacties.Subcategorie",
+              "nativeQueryRef": "Subcategorie"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Soort"
+                }
+              },
+              "queryRef": "Transacties.Soort",
+              "nativeQueryRef": "Soort"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Mutatie"
+                }
+              },
+              "queryRef": "Transacties.Mutatie",
+              "nativeQueryRef": "Mutatie"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Transacties"
+                  }
+                },
+                "Property": "Datum"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,7 @@
+relationship 14bfbc37-7a42-469b-a558-da84804a9850
+	fromColumn: Transacties.Datum
+	toColumn: Datum.Datum
+
+relationship 3d5ad197-d29e-4cd6-ac46-65801b8db486
+	fromColumn: Transacties.Hoofdcategorie
+	toColumn: Budgetten.Hoofdcategorie

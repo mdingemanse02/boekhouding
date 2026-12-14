@@ -1,0 +1,5 @@
+# financiële data hoort niet in git
+*.db
+*.csv
+__pycache__/
+Website verbetering overleg/

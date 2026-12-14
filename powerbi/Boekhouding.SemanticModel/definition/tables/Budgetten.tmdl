@@ -1,0 +1,32 @@
+table Budgetten
+	lineageTag: 9078cca5-7ff6-4e48-bdb4-b545914a3bf6
+
+	column 'Hoofdcategorie'
+		dataType: string
+		lineageTag: ee33a31a-97e6-4e00-b69d-3f592b3ef51a
+		summarizeBy: none
+		sourceColumn: hoofdcategorie
+
+	column 'Sectie'
+		dataType: string
+		lineageTag: 3a16a717-3b3c-4f7d-80cc-4611789d03b7
+		summarizeBy: none
+		sourceColumn: sectie
+
+	column 'Maandbudget'
+		dataType: double
+		formatString: € #,0.00
+		lineageTag: a534fae6-aa11-43bb-b30a-42619e11e200
+		summarizeBy: sum
+		sourceColumn: maandbudget
+
+	partition Budgetten = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents(Map & "\budgetten.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Koppen = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    Typen = Table.TransformColumnTypes(Koppen, {{"hoofdcategorie", type text}, {"sectie", type text}, {"maandbudget", type number}}, "en-US")
+				in
+				    Typen
+

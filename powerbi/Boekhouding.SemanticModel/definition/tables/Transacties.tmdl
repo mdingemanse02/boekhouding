@@ -1,0 +1,129 @@
+table Transacties
+	lineageTag: 5e40f442-fa6f-4a83-82ac-aeacb99d1da5
+
+	measure 'Inkomen' = CALCULATE(SUM(Transacties[Bedrag]), Transacties[Sectie] = "Inkomen")
+		formatString: € #,0
+		lineageTag: fe87cd88-9bcc-4f67-acd1-e09c01faf062
+
+	measure 'Uitgaven' = CALCULATE(SUM(Transacties[Bedrag]), Transacties[Sectie] = "Uitgaven")
+		formatString: € #,0
+		lineageTag: 07841aa6-2f51-4436-ac5b-26e55b782c52
+
+	measure 'Vaste lasten' = CALCULATE(SUM(Transacties[Bedrag]), Transacties[Sectie] = "Vaste lasten")
+		formatString: € #,0
+		lineageTag: 62df0091-7f09-4008-89fb-bd918b846472
+
+	measure 'Sparen' = CALCULATE(SUM(Transacties[Bedrag]), Transacties[Sectie] = "Sparen")
+		formatString: € #,0
+		lineageTag: a7c22430-f855-4b7e-9137-47e737e8806a
+
+	measure 'Totale kosten' = [Uitgaven] + [Vaste lasten]
+		formatString: € #,0
+		lineageTag: c6b53276-2857-4396-90bd-6647e80a6a3d
+
+	measure 'Over' = [Inkomen] - [Totale kosten] - [Sparen]
+		formatString: € #,0
+		lineageTag: d70324a2-9560-431a-8aee-c75fbadf12e4
+
+	measure 'Spaarquote' = DIVIDE([Sparen], [Inkomen])
+		formatString: 0.0%
+		lineageTag: 8cca3029-20d1-4087-83e8-fd6cd85fa04e
+
+	measure 'Budget' = SUM(Budgetten[Maandbudget]) * DISTINCTCOUNT(Datum[Maand])
+		formatString: € #,0
+		lineageTag: ec09db57-47b9-407c-8bf7-9d7d372e061e
+
+	measure 'Ongecategoriseerd' = CALCULATE(COUNTROWS(Transacties), Transacties[Sectie] = "Ongecategoriseerd") + 0
+		formatString: 0
+		lineageTag: 2a724dd9-e244-401a-81e4-80c66c0bb587
+
+	measure 'Aantal transacties' = COUNTROWS(Transacties) + 0
+		formatString: 0
+		lineageTag: f85e50c5-ee4c-400f-bdd9-d39e7f59dd36
+
+	column 'Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c0f6a60-0686-4d1c-866b-19052ab2fae4
+		summarizeBy: none
+		sourceColumn: id
+
+	column 'Datum'
+		dataType: dateTime
+		formatString: dd-MM-yyyy
+		lineageTag: abb99820-a76b-4328-9bff-e72474515b85
+		summarizeBy: none
+		sourceColumn: datum
+
+	column 'Tijd'
+		dataType: string
+		lineageTag: 116f374a-d77e-4fb4-802d-d2b8a531e645
+		summarizeBy: none
+		sourceColumn: tijd
+
+	column 'Omschrijving'
+		dataType: string
+		lineageTag: 6ee1553a-784e-48b1-b587-d81b5cb3a8e5
+		summarizeBy: none
+		sourceColumn: omschrijving
+
+	column 'Naam origineel'
+		dataType: string
+		lineageTag: 5b14c0f1-f0e6-49b5-96e9-154fca2dd33c
+		summarizeBy: none
+		sourceColumn: naam_origineel
+
+	column 'Soort'
+		dataType: string
+		lineageTag: 70f298fe-a7b3-45bb-8d73-236e2272418b
+		summarizeBy: none
+		sourceColumn: soort
+
+	column 'Tegenrekening'
+		dataType: string
+		lineageTag: 95782e6c-d597-47fb-ae2b-694d6af2ce0e
+		summarizeBy: none
+		sourceColumn: tegenrekening
+
+	column 'Sectie'
+		dataType: string
+		lineageTag: b98a3af0-66a3-4d7c-8d05-43b16306fe2f
+		summarizeBy: none
+		sourceColumn: sectie
+
+	column 'Hoofdcategorie'
+		dataType: string
+		lineageTag: 961a150d-46b4-436c-a4dd-a1fe213f5d94
+		summarizeBy: none
+		sourceColumn: hoofdcategorie
+
+	column 'Subcategorie'
+		dataType: string
+		lineageTag: fface5b9-4386-41f6-9119-710becb03f42
+		summarizeBy: none
+		sourceColumn: subcategorie
+
+	column 'Bedrag'
+		dataType: double
+		formatString: € #,0.00
+		lineageTag: 2b237216-67bd-48e4-81be-d06e65ffa8c8
+		summarizeBy: sum
+		sourceColumn: bedrag
+
+	column 'Mutatie'
+		dataType: double
+		formatString: € #,0.00
+		lineageTag: b60b9dfa-0144-4585-bc7d-7a7877a1bfd9
+		summarizeBy: sum
+		sourceColumn: mutatie
+
+	partition Transacties = m
+		mode: import
+		source =
+				let
+				    Bron = Csv.Document(File.Contents(Map & "\transacties.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Koppen = Table.PromoteHeaders(Bron, [PromoteAllScalars=true]),
+				    Typen = Table.TransformColumnTypes(Koppen, {{"id", Int64.Type}, {"datum", type date}, {"tijd", type text}, {"omschrijving", type text}, {"naam_origineel", type text}, {"soort", type text}, {"tegenrekening", type text}, {"sectie", type text}, {"hoofdcategorie", type text}, {"subcategorie", type text}, {"bedrag", type number}, {"mutatie", type number}}, "en-US")
+				in
+				    Typen
+

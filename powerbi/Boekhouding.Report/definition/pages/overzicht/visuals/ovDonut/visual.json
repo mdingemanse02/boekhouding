@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "ovDonut",
+  "position": {
+    "x": 840,
+    "y": 190,
+    "z": 9000,
+    "width": 430,
+    "height": 260,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Hoofdcategorie"
+                }
+              },
+              "queryRef": "Transacties.Hoofdcategorie",
+              "nativeQueryRef": "Hoofdcategorie"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Transacties"
+                    }
+                  },
+                  "Property": "Totale kosten"
+                }
+              },
+              "queryRef": "Transacties.Totale kosten",
+              "nativeQueryRef": "Totale kosten"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Kosten per hoofdcategorie'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

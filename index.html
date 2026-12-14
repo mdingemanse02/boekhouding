@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boekhouding</title>
+<style>
+  /* Design: "Website verbetering overleg/Boekhouding.dc.html" (organic-systeem met eigen tokens) */
+  :root {
+    color-scheme: light;
+    --color-bg: #ffffff; --color-surface: #ffffff; --color-text: #14181f;
+    --color-accent: #2f5d8a; --color-divider: rgba(20, 24, 31, 0.13);
+    --color-neutral-200: #eef0f3; --color-neutral-300: #e0e3e8; --color-neutral-600: #7b828e;
+    --color-neutral-700: #5a616c; --color-neutral-800: #3c424b;
+    --color-accent-100: #eef4fa; --color-accent-200: #dbe7f2; --color-accent-300: #b9cee3;
+    --color-accent-500: #5d88ab; --color-accent-600: #3f6a8e; --color-accent-700: #2b5273; --color-accent-800: #1d3b55;
+    --color-accent-2-100: #edf6f0; --color-accent-2-200: #d8ebdf; --color-accent-2-300: #b3d7c0;
+    --color-accent-2-500: #5b9b74; --color-accent-2-700: #2f6245; --color-accent-2-800: #204631;
+    --color-warn-100: #fdf5e2;
+    --font: Figtree, system-ui, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.06);
+    --shadow-lg: 0 12px 32px rgba(20, 24, 31, 0.12);
+    --hover: color-mix(in srgb, var(--color-text) 7%, transparent);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-text); font: 15px/1.55 var(--font); }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; margin: 0; }
+  h1 { font-size: 42px; }
+  h3 { font-size: 25px; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  .muted { color: var(--color-neutral-700); }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--color-accent-2-700); }
+
+  /* knoppen, velden, segmenten, kaarten, labels */
+  .btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; font-size: 14px; line-height: 1.2;
+    background: transparent; border: 1px solid transparent; padding: 9px 16px; border-radius: 999px; white-space: nowrap; }
+  .btn-primary { background: var(--color-accent); color: var(--color-bg); }
+  .btn-primary:hover { background: var(--color-accent-600); }
+  .btn-primary:active { background: var(--color-accent-700); }
+  .btn-secondary { border-color: var(--color-divider); }
+  .btn-secondary:hover { background: var(--hover); }
+  .btn-ghost { color: var(--color-accent); padding-inline: 8px; }
+  .btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .toggle:has(input:checked), details[open] > summary.btn { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-bg); }
+  .toggle:has(input:focus-visible), .seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .toggle input, .seg-opt input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .input { min-height: 36px; padding: 6px 14px; font-size: 14px; background: var(--color-surface);
+    border: 1px solid var(--color-divider); border-radius: 999px; }
+  .input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+  .input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+  .seg { display: inline-flex; overflow: hidden; border: 1px solid var(--color-divider); border-radius: 999px; }
+  .seg-opt { display: inline-flex; align-items: center; padding: 7px 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
+  .seg-opt:has(input:checked) { background: var(--color-accent); color: var(--color-bg); }
+  .seg-opt:not(:has(input:checked)):hover { background: var(--hover); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: 32px; box-shadow: var(--shadow-sm); padding: 28px 32px; }
+  .tag { display: inline-flex; font-size: 11px; letter-spacing: 0.02em; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
+  .tag-accent-2 { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
+  .tag-empty, .catpill.empty { background: transparent; border: 1px dashed color-mix(in srgb, var(--color-text) 30%, transparent); color: var(--color-neutral-700); }
+  .link { border: 0; background: none; padding: 0; color: var(--color-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* kop */
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; padding: 18px 40px 6px; }
+  .brand { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .tabs { display: flex; gap: 4px; }
+  .tabbtn { font-size: 15px; padding: 7px 16px; border-radius: 999px; border: 1px solid transparent; background: transparent; cursor: pointer; }
+  .tabbtn:hover { background: var(--hover); }
+  .tabbtn[aria-current="page"] { background: var(--color-accent); color: var(--color-bg); }
+  .import { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  #status { font-size: 13px; color: var(--color-neutral-700); }
+  header, main { max-width: 1320px; margin-inline: auto; }  /* op brede schermen in het midden */
+  main { padding: 30px 40px 80px; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; margin-bottom: 8px; }
+  .page-head .muted { font-size: 14px; padding-bottom: 10px; }
+  .lead { font-size: 17px; max-width: 620px; color: var(--color-neutral-800); margin: 0 0 34px; }
+
+  /* dashboard */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .stat { display: flex; flex-direction: column; gap: 6px; padding: 24px 28px; }
+  .kicker { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-700); }
+  .kicker.green { color: var(--color-accent-2-700); }
+  .big { font-size: 34px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat .muted { font-size: 13px; }
+  .meter, .split { display: flex; gap: 4px; height: 10px; margin-top: 8px; }
+  .meter { background: var(--color-neutral-300); border-radius: 999px; overflow: hidden; }
+  .meter > div, .split > div { border-radius: 999px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .stats, .two { grid-template-columns: 1fr; } }
+  .card-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+  .card-head .link { margin-left: auto; font-size: 14px; }
+  .recent { display: grid; grid-template-columns: minmax(0, 1fr) 110px 170px; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--color-divider); }
+  .recent:last-child { border-bottom: 0; }
+  .recent small, .list small, .budget-row small { display: block; font-size: 12px; line-height: 1.35; color: var(--color-neutral-700); }
+  .tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .line { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums; }
+  .line.total { padding: 13px 0; font-size: 17px; font-weight: 700; border-bottom: 0; }
+  .budgets { display: flex; flex-direction: column; gap: 16px; position: relative; margin-top: 30px; }
+  /* lijn over de balken: zo ver is de maand (t/m de laatste transactie); kolommen 170px + 20px gap | balk | 20px + 190px */
+  .pace { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-neutral-800); pointer-events: none; z-index: 1; }
+  .pace span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 2px; font-size: 11px; color: var(--color-neutral-700); white-space: nowrap; }
+  .budget-bar { display: grid; grid-template-columns: 170px minmax(0, 1fr) 190px; gap: 20px; align-items: center; }
+  .budget-bar .track { height: 22px; overflow: visible; }
+  .budget-bar .bar { position: relative; }
+  .ok .bar, .dot.ok { background: var(--color-accent-2-500); }
+  .near .bar, .dot.near { background: var(--color-accent-500); }
+  .over .bar, .dot.over { background: var(--color-accent-700); }
+  .over .bar::after { content: ""; position: absolute; right: -9px; top: -4px; width: 30px; height: 30px; border-radius: 999px;
+    background: var(--color-accent-700); border: 3px solid var(--color-surface); }
+  .over .num { color: var(--color-accent-800); }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; font-size: 13px; color: var(--color-neutral-700); }
+  .dot { width: 12px; height: 12px; border-radius: 999px; }
+  .dot ~ .dot { margin-left: 12px; }
+
+  /* budgetten */
+  .budget-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
+  .budget-row small { font-size: 13px; }
+  .budget-row.sub { padding: 8px 0 8px 26px; }
+  .budget-row.sub small { font-size: 12px; }
+  .row-actions { display: flex; justify-content: flex-end; gap: 4px; }
+  .budget-card .kicker { margin-top: 30px; }
+  .budget-card .kicker:first-child { margin-top: 0; }
+  .money { position: relative; }
+  .money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--color-neutral-700); }
+  .money .input { width: 100%; padding-left: 30px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* transacties */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .toolbar #q { flex: 1; min-width: 280px; max-width: 460px; }
+  #tx:not(:has([name=per][value=custom]:checked)) .dates, #report:not(:has([name=rp][value=custom]:checked)) .dates { display: none; }
+  .list { padding: 12px 8px; overflow-x: auto; }
+  .list table { width: 100%; min-width: 780px; border-collapse: collapse; }
+  .list th { font-size: 11px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral-700); text-align: left; padding: 2px 10px 8px; white-space: nowrap; }
+  .list th button { border: 0; background: none; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+  .list td { padding: 5px 10px; border-top: 1px solid var(--color-divider); }
+  .list th.num { text-align: right; }
+  .list :is(td, th):first-child { padding-left: 20px; width: 118px; white-space: nowrap; }
+  .list td:first-child { font-size: 14px; }
+  .list :is(td, th):nth-child(3) { width: 150px; }
+  .list :is(td, th):nth-child(4) { width: 290px; }
+  .list :is(td, th):last-child { padding-right: 20px; width: 60px; text-align: right; }
+  #rows tr { cursor: grab; }
+  #rows tr:hover { background: color-mix(in srgb, var(--color-text) 5%, transparent); }
+  #rows tr.uncat { background: var(--color-warn-100); }
+  .name, .amount { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .name:hover { text-decoration: underline dotted; }
+  .amount s { color: var(--color-neutral-600); margin-right: 5px; }
+  .cat { display: flex; flex-wrap: wrap; gap: 6px; }
+  .catpill { appearance: none; field-sizing: content; font-size: 12px; padding: 3px 12px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; max-width: 100%;
+    background: var(--color-accent-100); color: var(--color-accent-800); }
+  .catpill:hover { background: var(--color-accent-200); }
+  .catpill.sub { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
+  .catpill.sub:hover { background: var(--color-accent-2-200); }
+  .suggest { font-size: 12px; padding: 3px 12px; border-radius: 999px; border: 1px dashed var(--color-accent); background: transparent; color: var(--color-accent); cursor: pointer; white-space: nowrap; }
+  .xbtn { width: 26px; height: 26px; border-radius: 999px; border: 0; background: transparent; color: var(--color-neutral-600); cursor: pointer; font-size: 14px; line-height: 1; }
+  .xbtn:hover { background: var(--color-accent-200); color: var(--color-accent-800); }
+  #manual { padding: 16px 20px; border-radius: 28px; background: var(--color-accent-100); }
+  .drawer { position: fixed; top: 16px; right: max(16px, calc((100vw - 1320px) / 2 + 16px)); z-index: 10; width: 310px; max-height: calc(100vh - 32px); overflow: auto;
+    padding: 20px 22px; border-radius: 28px; box-shadow: var(--shadow-lg); }
+  .drawer .card-head { margin-bottom: 4px; }
+  .drawer h4 { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-700); margin: 16px 0 6px; font-weight: 400; }
+  .drop { display: flex; align-items: center; gap: 6px; padding: 5px 12px; margin-bottom: 4px; font-size: 14px; border: 1px dashed var(--color-divider); border-radius: 999px; }
+  .drop.sub { margin-left: 18px; }
+  .drop.main > span:first-child { font-weight: 700; }
+  .drop > span:first-child { flex: 1; }
+  .drop small { color: var(--color-neutral-700); }
+  .drop button { border: 0; background: transparent; border-radius: 999px; padding: 0 7px; font-size: 12px; color: var(--color-neutral-700); cursor: pointer; }
+  .drop button:hover { background: var(--color-accent-200); color: var(--color-accent-800); }
+  .drop.over { background: var(--color-accent-100); border: 1px solid var(--color-accent); }
+
+  /* overzicht */
+  #report .card { margin-bottom: 20px; }
+  #report h3 { margin-bottom: 20px; }
+  .track { height: 26px; border-radius: 999px; background: var(--color-neutral-200); overflow: hidden; }
+  .bar { height: 100%; border-radius: 999px; background: var(--color-accent); }
+  .scroll { overflow-x: auto; }
+  #matrix { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #matrix th, #matrix td { padding: 7px 8px; white-space: nowrap; font-weight: 400; }
+  #matrix thead th { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral-700); text-align: right; border-bottom: 1px solid var(--color-divider); }
+  #matrix td { text-align: right; }
+  #matrix th[scope="row"] { text-align: left; width: 40%; }
+  #matrix .section th { padding: 22px 8px 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-700); text-align: left; }
+  #matrix .section.green th { color: var(--color-accent-2-700); }
+  #matrix :is(.main, .sub):hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+  #matrix .sub th { padding-left: calc(8px + 2.4em); color: var(--color-neutral-800); }
+  #matrix .subtotal > * { font-weight: 700; border-top: 1px solid var(--color-divider); }
+  #matrix .total > * { font-weight: 700; font-size: 16px; border-top: 2px solid var(--color-text); }
+  #matrix .income td { color: var(--color-accent-2-700); }
+  #matrix .zero { color: var(--color-neutral-600); }
+  #matrix .expand { border: 0; background: none; padding: 0; cursor: pointer; }
+  #matrix .tw { display: inline-block; width: 1.2em; color: var(--color-neutral-600); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Boekhouding</div>
+  <nav class="tabs">
+    <button class="tabbtn" data-act="tab" data-tab="dash" aria-current="page">Dashboard</button>
+    <button class="tabbtn" data-act="tab" data-tab="tx" aria-current="false">Transacties</button>
+    <button class="tabbtn" data-act="tab" data-tab="report" aria-current="false">Overzicht</button>
+    <button class="tabbtn" data-act="tab" data-tab="budget" aria-current="false">Budgetten</button>
+  </nav>
+  <div class="import">
+    <span id="status">Sleep een ING-CSV op de pagina</span>
+    <label class="btn btn-primary">CSV importeren<input type="file" id="file" accept=".csv,text/csv" hidden></label>
+  </div>
+</header>
+
+<main id="dash"></main>
+<main id="budget" hidden></main>
+
+<main id="tx" hidden>
+  <h1>Transacties</h1>
+  <p id="summary" class="muted" style="margin: 6px 0 26px"></p>
+  <div class="toolbar">
+    <input class="input" type="search" id="q" placeholder="Zoek op omschrijving, tegenrekening of mededeling">
+    <div class="seg">
+      <label class="seg-opt"><input type="radio" name="per" value="month" checked>Deze maand</label>
+      <label class="seg-opt"><input type="radio" name="per" value="quarter">Kwartaal</label>
+      <label class="seg-opt"><input type="radio" name="per" value="all">Alles</label>
+      <label class="seg-opt"><input type="radio" name="per" value="custom">Periode</label>
+    </div>
+    <span class="dates"><input class="input" type="date" id="from" aria-label="Van"> – <input class="input" type="date" id="to" aria-label="Tot en met"></span>
+    <div class="seg">
+      <label class="seg-opt"><input type="radio" name="dir" value="all" checked>In en uit</label>
+      <label class="seg-opt"><input type="radio" name="dir" value="out">Uitgaven</label>
+      <label class="seg-opt"><input type="radio" name="dir" value="in">Inkomen</label>
+    </div>
+    <label class="btn btn-secondary toggle"><input type="checkbox" id="uncat">Ongecategoriseerd</label>
+    <label class="btn btn-secondary toggle"><input type="checkbox" id="trash">Prullenbak <span id="trash-count"></span></label>
+    <details id="cats-box">
+      <summary class="btn btn-secondary">Categorieën</summary>
+      <div id="cats" class="card drawer"></div>
+    </details>
+    <button class="btn btn-ghost" data-act="manual" style="margin-left: auto">+ Handmatige transactie</button>
+  </div>
+  <form id="manual" class="toolbar" hidden>
+    <input class="input" type="date" name="date" required>
+    <input class="input" name="description" placeholder="Omschrijving" required>
+    <select class="input" name="sign"><option value="af">Af</option><option value="bij">Bij</option></select>
+    <input class="input" name="amount" placeholder="Bedrag, bv. 12,50" inputmode="decimal" required size="12">
+    <select class="input" name="main" aria-label="Categorie"></select>
+    <select class="input" name="sub" aria-label="Subcategorie" hidden></select>
+    <button class="btn btn-primary">Toevoegen</button>
+  </form>
+  <div class="card list">
+    <table>
+      <thead><tr>
+        <th><button data-act="sort" data-key="date">Datum</button></th>
+        <th>Omschrijving</th>
+        <th class="num"><button data-act="sort" data-key="cents">Bedrag</button></th>
+        <th>Categorie</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<main id="report" hidden>
+  <div class="page-head" style="margin-bottom: 26px">
+    <h1>Overzicht</h1>
+    <div class="seg" style="margin-bottom: 6px">
+      <label class="seg-opt"><input type="radio" name="rp" value="month" checked>Huidige maand</label>
+      <label class="seg-opt"><input type="radio" name="rp" value="year">Dit jaar</label>
+      <label class="seg-opt"><input type="radio" name="rp" value="all">Alles</label>
+      <label class="seg-opt"><input type="radio" name="rp" value="custom">Periode</label>
+    </div>
+    <span class="dates" style="margin-bottom: 6px"><input class="input" type="month" id="rfrom" aria-label="Van"> – <input class="input" type="month" id="rto" aria-label="Tot en met"></span>
+    <span id="period-label" class="muted"></span>
+  </div>
+  <section class="card">
+    <h3>Uitgaven per categorie</h3>
+    <div id="chart"></div>
+  </section>
+  <section class="card">
+    <h3>Per maand</h3>
+    <div class="scroll"><table id="matrix"></table></div>
+  </section>
+</main>
+
+<script>
+let cats = [], txs = [], trash = [], sort = {key: 'date', dir: -1};
+const stayVisible = new Set();  // net via dropdown gecategoriseerd: blijft zichtbaar om nog een subcategorie te kiezen
+const expanded = new Set();  // hoofdcategorieën waarvan de subcategorieën in het overzicht open staan
+const SECTIONS = [['uitgaven', 'Uitgaven'], ['vast', 'Vaste lasten'], ['sparen', 'Sparen'], ['inkomen', 'Inkomen']];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const eur = new Intl.NumberFormat('nl-NL', {style: 'currency', currency: 'EUR'});
+const fmt = cents => eur.format(cents / 100);
+const today = () => new Date().toLocaleDateString('sv');  // YYYY-MM-DD in lokale tijd
+const fmtDate = d => new Date(d + 'T00:00').toLocaleDateString('nl-NL',
+  {weekday: 'short', day: 'numeric', month: 'short', ...(d.startsWith(today().slice(0, 4)) ? {} : {year: 'numeric'})});
+const shiftMonth = (m, n) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1 + n, 1).toLocaleDateString('sv').slice(0, 7); };
+const monthName = m => new Date(m + '-01T00:00').toLocaleDateString('nl-NL', {month: 'short', year: 'numeric'});
+const monthLong = m => { const s = new Date(m + '-01T00:00').toLocaleDateString('nl-NL', {month: 'long', year: 'numeric'}); return s[0].toUpperCase() + s.slice(1); };
+const pct = (part, whole) => whole > 0 ? Math.max(0, Math.min(100, part / whole * 100)) : 0;
+const txById = id => txs.find(t => t.id === id) || trash.find(t => t.id === id);
+const txName = t => t.nickname || t.description;
+const byId = id => cats.find(c => c.id === id);
+const tops = section => cats.filter(c => !c.parent_id && c.section === section);
+const subs = id => cats.filter(c => c.parent_id === id);
+const label = id => { const c = byId(id), p = c?.parent_id && byId(c.parent_id); return p ? `${p.name} › ${c.name}` : c?.name ?? ''; };
+
+function toCents(text) {
+  let s = String(text).replace(/[\s€]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s);
+  return s && Number.isFinite(n) ? Math.round(n * 100) : null;
+}
+
+async function api(method, path, body) {
+  const res = await fetch('/api/' + path, {method, body: body instanceof File ? body : body && JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); throw new Error(data.error); }
+  return data;
+}
+
+async function load() {
+  const data = await api('GET', 'data');
+  cats = data.categories;
+  txs = data.transactions.filter(t => !t.deleted);
+  trash = data.transactions.filter(t => t.deleted);
+  renderCats();
+  renderTable();
+  renderReport();
+  renderDash();
+  renderBudget();
+}
+
+// uitgaven én inkomen positief, per (sub)categorie, hoofdcategorie en sectie; 'total' is alleen uitgaven + vaste lasten
+function totals(from, to) {
+  const sum = {};
+  const add = (k, m, v) => { for (const p of [m, 'all']) sum[`${k}|${p}`] = (sum[`${k}|${p}`] || 0) + v; };
+  for (const t of txs) {
+    const m = t.date.slice(0, 7), c = byId(t.category_id);
+    if (!c || m < from || m > to) continue;
+    const top = c.parent_id ? byId(c.parent_id) : c, v = top.section === 'inkomen' ? t.cents : -t.cents;
+    for (const k of new Set([c.id, top.id, top.section])) add(k, m, v);
+    if (top.section === 'uitgaven' || top.section === 'vast') add('total', m, v);
+  }
+  return sum;
+}
+
+const catTags = t => {
+  const c = byId(t.category_id), p = c?.parent_id && byId(c.parent_id);
+  if (!c) return '<span class="tag tag-empty">geen categorie</span>';
+  return p ? `<span class="tag tag-accent">${esc(p.name)}</span><span class="tag tag-accent-2">${esc(c.name)}</span>` : `<span class="tag tag-accent">${esc(c.name)}</span>`;
+};
+
+function renderDash() {
+  const now = today().slice(0, 7), prev = shiftMonth(now, -1), sum = totals(prev, now);
+  const v = (k, m = now) => sum[`${k}|${m}`] || 0;
+  const spent = v('total'), income = v('inkomen'), left = income - spent, open = txs.filter(t => !t.category_id).length;
+  const monthDays = new Date(+now.slice(0, 4), +now.slice(5, 7), 0).getDate(), daysLeft = monthDays - new Date().getDate();
+  // maandvoortgang volgens de laatste transactie, niet vandaag: de export loopt vaak een paar dagen achter
+  const latest = txs.reduce((max, t) => t.date > max ? t.date : max, '');
+  const pace = latest.startsWith(now) ? +latest.slice(8, 10) / monthDays : 0;
+  const saved = tops('sparen').map(c => [c.name, v(c.id)]);
+  const days = `${daysLeft} ${daysLeft === 1 ? 'dag' : 'dagen'} te gaan`;
+  const budget = [...tops('uitgaven'), ...tops('vast')].reduce((s, c) => s + (c.budget || 0), 0);
+  const budgeted = tops('uitgaven').filter(c => c.budget);
+  const recent = [...txs].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 5);
+  $('#dash').innerHTML = `
+    <div class="page-head">
+      <h1 style="font-size: 46px">${monthLong(now)}</h1>
+      <span class="muted">${txs.length} transacties · ${open ? `${open} nog niet gecategoriseerd` : 'alles gecategoriseerd'}</span>
+    </div>
+    <p class="lead">${budget
+      ? `Je gaf deze maand ${fmt(spent)} uit van je ${fmt(budget)} aan gepland budget. ${spent <= budget ? `Er is nog ${fmt(budget - spent)} over` : `Je zit ${fmt(spent - budget)} boven je budget`}, met ${days}.`
+      : `Je gaf deze maand ${fmt(spent)} uit en ontving ${fmt(income)}. ${left >= 0 ? `Er blijft ${fmt(left)} over` : `Dat is ${fmt(-left)} meer dan er binnenkwam`}, met ${days}.`}</p>
+    <div class="stats">
+      <div class="card stat">
+        <div class="kicker">Uitgaven + vaste lasten</div>
+        <div class="big">${fmt(spent)}</div>
+        ${budget
+          ? `<div class="muted">${Math.round(spent / budget * 100)}% van ${fmt(budget)} budget</div>
+             <div class="meter"><div style="width: ${pct(spent, budget)}%; background: var(--color-accent${spent > budget ? '-700' : ''})"></div></div>`
+          : `<div class="muted">${fmt(v('uitgaven'))} uitgaven · ${fmt(v('vast'))} vaste lasten</div>
+             <div class="split"><div style="width: ${pct(v('uitgaven'), v('uitgaven') + v('vast'))}%; background: var(--color-accent)"></div><div style="flex: 1; background: var(--color-accent-300)"></div></div>`}
+      </div>
+      <div class="card stat">
+        <div class="kicker green">Inkomen</div>
+        <div class="big pos">${fmt(income)}</div>
+        <div class="muted">Over na uitgaven: ${fmt(left)}</div>
+        <div class="meter" title="Deel van je inkomen dat over is"><div style="width: ${pct(left, income)}%; background: var(--color-accent-2-500)"></div></div>
+      </div>
+      <div class="card stat">
+        <div class="kicker">Weggezet</div>
+        <div class="big">${fmt(v('sparen'))}</div>
+        <div class="muted">${saved.map(([name, x]) => `${fmt(x)} ${esc(name.toLowerCase())}`).join(' · ')}</div>
+        <div class="split">${saved.map(([name, x], i) => `<div title="${esc(name)}" style="${i ? 'flex: 1' : `width: ${pct(x, saved.reduce((s, [, y]) => s + Math.max(0, y), 0))}%`}; background: var(--color-accent-2-${i ? 300 : 500})"></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom: 20px">
+      <div class="card-head"${budgeted.length ? '' : ' style="margin: 0"'}><h3>Budget per categorie</h3>
+        <span class="muted" style="font-size: 13px">${budgeted.length ? `variabele uitgaven · nog ${days}` : 'nog geen budgetten ingesteld'}</span>
+        <button class="link" data-act="tab" data-tab="budget">${budgeted.length ? 'Aanpassen' : 'Budgetten instellen'}</button></div>
+      ${budgeted.length ? `
+      <div class="budgets">${budgeted.map(c => {
+        const x = v(c.id), tone = x > c.budget ? 'over' : x >= 0.8 * c.budget ? 'near' : 'ok';
+        return `<div class="budget-bar ${tone}"><div>${esc(c.name)}</div><div class="track"><div class="bar" style="width: ${pct(x, c.budget)}%"></div></div><div class="num">${fmt(x)} <span class="muted">van ${fmt(c.budget)}</span></div></div>`;
+      }).join('')}
+      ${latest ? `<div class="pace" style="left: calc(190px + (100% - 400px) * ${pace})" title="Maand t/m de laatste transactie (${fmtDate(latest)}): ${Math.round(pace * 100)}%"><span>${fmtDate(latest)}</span></div>` : ''}</div>
+      <div class="legend"><span class="dot ok"></span>ruim binnen budget<span class="dot near"></span>bijna op<span class="dot over"></span>eroverheen</div>` : ''}
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><h3>Laatste transacties</h3><button class="link" data-act="tab" data-tab="tx">Alle ${txs.length} bekijken</button></div>
+        ${recent.map(t => `
+          <div class="recent">
+            <div>${esc(txName(t))}<small>${fmtDate(t.date)} · ${esc(t.kind)}</small></div>
+            <div class="num ${t.cents > 0 ? 'pos' : ''}">${fmt(t.cents)}</div>
+            <div class="tags">${catTags(t)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 14px">Vaste lasten</h3>
+        ${tops('vast').map(c => `<div class="line"><span>${esc(c.name)}</span><span>${fmt(v(c.id))}</span></div>`).join('')}
+        <div class="line total"><span>Totaal</span><span>${fmt(v('vast'))}</span></div>
+        <p class="muted" style="font-size: 13px; margin: 6px 0 0">Vorige maand: ${fmt(v('vast', prev))}</p>
+      </div>
+    </div>`;
+}
+
+const euroInput = c => c ? (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100)) : '';
+
+function renderBudget() {
+  const now = today().slice(0, 7), past = totals(shiftMonth(now, -6), shiftMonth(now, -1)), cur = totals(now, now);
+  const total = s => tops(s).reduce((sum, c) => sum + (c.budget || 0), 0);
+  const stats = id => `<small>gemiddeld ${fmt((past[`${id}|all`] || 0) / 6)} per maand (afgelopen 6 maanden) · deze maand ${fmt(cur[`${id}|${now}`] || 0)}</small>`;
+  const focused = document.activeElement?.dataset.act === 'budget' && document.activeElement.dataset.id;
+  const section = ([s, title], withBudget) => `
+    <div class="kicker">${title}</div>
+    ${tops(s).map(c => `
+      <div class="budget-row cat-row" data-id="${c.id}">
+        <div>${esc(c.name)}<button class="link" data-act="addsub" style="font-size: 13px; margin-left: 10px">+ subcategorie</button>${stats(c.id)}</div>
+        ${withBudget ? `<label class="money"><span>€</span><input class="input" data-act="budget" data-id="${c.id}" value="${euroInput(c.budget)}" placeholder="geen budget" inputmode="decimal" aria-label="Budget ${esc(c.name)}"></label>` : '<div></div>'}
+      </div>
+      ${subs(c.id).map(x => `
+        <div class="budget-row cat-row sub" data-id="${x.id}">
+          <div>${esc(x.name)}${stats(x.id)}</div>
+          <div class="row-actions"><button class="xbtn" data-act="rename" title="Hernoemen" aria-label="${esc(x.name)} hernoemen">✎</button><button class="xbtn" data-act="delsub" title="Verwijderen" aria-label="${esc(x.name)} verwijderen">✕</button></div>
+        </div>`).join('')}`).join('')}
+    ${withBudget ? `<div class="line total"><span>Totaal ${title.toLowerCase()}</span><span>${fmt(total(s))}</span></div>` : ''}`;
+  $('#budget').innerHTML = `
+    <h1>Budgetten</h1>
+    <p class="lead" style="margin-top: 8px">Stel per hoofdcategorie een maandbudget in en beheer hier je subcategorieën. Het dashboard laat zien hoeveel je deze maand van je budget hebt gebruikt.</p>
+    <div class="card budget-card" style="margin-bottom: 20px">
+      ${section(SECTIONS[0], true)}${section(SECTIONS[1], true)}
+      <div class="line total" style="border-top: 2px solid var(--color-text); font-size: 20px"><span>Totaal budget per maand</span><span>${fmt(total('uitgaven') + total('vast'))}</span></div>
+    </div>
+    <div class="card budget-card">
+      <div class="card-head" style="margin: 0"><h3>Sparen en inkomen</h3><span class="muted" style="font-size: 13px">zonder budget</span></div>
+      ${section(SECTIONS[2], false)}${section(SECTIONS[3], false)}
+    </div>`;
+  if (focused) $(`#budget input[data-id="${focused}"]`).focus();  // tabben tussen velden blijft werken na het opslaan
+}
+
+const option = c => `<option value="${c.id}">${esc(c.name)}</option>`;
+const mainOptions = () => '<option value="">— geen categorie —</option>'
+  + SECTIONS.map(([s, title]) => `<optgroup label="${title}">${tops(s).map(option).join('')}</optgroup>`).join('');
+const subOptions = (id, allowNew) => `<option value="">${allowNew ? '+ subcategorie' : '— geen subcategorie —'}</option>`
+  + subs(id).map(option).join('') + (allowNew ? '<option value="new">Nieuwe subcategorie…</option>' : '');
+
+function renderCats() {
+  const count = {};
+  for (const t of txs) if (t.category_id) count[t.category_id] = (count[t.category_id] || 0) + 1;
+  const n = id => `<small>${count[id] || ''}</small>`;
+  $('#cats').innerHTML = `
+    <div class="card-head"><h3 style="font-size: 20px">Categorieën</h3><button class="xbtn" data-act="closecats" aria-label="Sluiten" style="margin-left: auto">✕</button></div>
+    <p class="muted" style="font-size: 13px; margin: 0">Sleep een transactie op een categorie</p>`
+    + SECTIONS.map(([s, title]) => `
+    <h4>${title}</h4>
+    ${tops(s).map(c => `
+      <div class="drop main" data-id="${c.id}"><span>${esc(c.name)}</span>${n(c.id)}<button data-act="addsub" title="Subcategorie toevoegen">+ sub</button></div>
+      ${subs(c.id).map(x => `<div class="drop sub" data-id="${x.id}"><span>${esc(x.name)}</span>${n(x.id)}<button data-act="rename" title="Hernoemen">✎</button><button data-act="delsub" title="Verwijderen">✕</button></div>`).join('')}
+    `).join('')}`).join('');
+  const f = $('#manual').elements, [main, sub] = [f.main.value, f.sub.value];
+  f.main.innerHTML = mainOptions();
+  f.main.value = main;
+  fillManualSub();
+  f.sub.value = sub;
+}
+
+function fillManualSub() {
+  const f = $('#manual').elements;
+  f.sub.innerHTML = subOptions(+f.main.value, false);
+  f.sub.hidden = !subs(+f.main.value).length;
+}
+
+function renderTable() {
+  const q = $('#q').value.toLowerCase(), onlyUncat = $('#uncat').checked, inTrash = $('#trash').checked;
+  const per = document.querySelector('[name=per]:checked').value, now = today();
+  const quarterStart = `${now.slice(0, 5)}${String(Math.floor((+now.slice(5, 7) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`;
+  const from = {month: now.slice(0, 8) + '01', quarter: quarterStart, all: '', custom: $('#from').value}[per];
+  const to = per === 'custom' ? $('#to').value : '';
+  const dir = document.querySelector('[name=dir]:checked').value;  // op bedrag: af = uitgave, bij = inkomen
+  const list = (inTrash ? trash : txs)
+    .filter(t => (!from || t.date >= from) && (!to || t.date <= to) && (!onlyUncat || !t.category_id || stayVisible.has(t.id))
+      && (dir === 'all' || (dir === 'in' ? t.cents > 0 : t.cents < 0))
+      && (!q || `${t.nickname ?? ''} ${t.description} ${t.counterparty} ${t.notes}`.toLowerCase().includes(q)))
+    .sort((a, b) => sort.dir * (sort.key === 'date' ? (a.date + a.time).localeCompare(b.date + b.time) : a.cents - b.cents));
+  const open = txs.filter(t => !t.category_id).length;
+  $('#summary').textContent = `${list.length} transacties · saldo ${fmt(list.reduce((s, t) => s + t.cents, 0))} · ${open} nog niet gecategoriseerd`;
+  $('#trash-count').textContent = trash.length ? `(${trash.length})` : '';
+  const mains = mainOptions();
+  $('#rows').innerHTML = list.map(t => {
+    const c = byId(t.category_id), main = c?.parent_id || c?.id;
+    return `
+    <tr draggable="true" data-id="${t.id}" class="${t.category_id ? '' : 'uncat'}">
+      <td>${fmtDate(t.date)}<small>${t.time || '—'}</small></td>
+      <td><button class="name" data-act="nickname" title="Klik om een bijnaam te geven${t.notes && '\n\n' + esc(t.notes)}">${esc(txName(t))}</button><small>${t.nickname ? esc(t.description) + ' · ' : ''}${esc(t.kind)}</small></td>
+      <td class="num"><button class="amount ${t.cents > 0 ? 'pos' : ''}" data-act="amount" title="Bedrag aanpassen">${t.cents !== t.original_cents ? `<s>${fmt(t.original_cents)}</s>` : ''}${fmt(t.cents)}</button></td>
+      <td><div class="cat">
+        <select class="catpill ${main ? '' : 'empty'}" data-act="main" data-value="${main ?? ''}" aria-label="Categorie">${mains}</select>
+        ${main ? `<select class="catpill sub ${c.parent_id ? '' : 'empty'}" data-act="sub" data-value="${c.parent_id ? c.id : ''}" aria-label="Subcategorie">${subOptions(main, true)}</select>` : ''}
+        ${t.suggestion ? `<button class="suggest" data-act="accept" data-cat="${t.suggestion}" title="Voorstel op basis van eerdere transacties — klik om te bevestigen">✓ ${esc(label(t.suggestion))}</button>` : ''}
+      </div></td>
+      <td>${inTrash ? '<button class="btn btn-ghost" data-act="restore">Herstel</button>' : '<button class="xbtn" data-act="deltx" title="Verwijderen" aria-label="Verwijderen">✕</button>'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted" style="text-align: left">Geen transacties gevonden.</td></tr>';
+  document.querySelectorAll('#rows select').forEach(s => s.value = s.dataset.value);
+  document.querySelectorAll('[data-act="sort"]').forEach(b => b.textContent = b.textContent.replace(/ [▲▼]$/, '') + (b.dataset.key === sort.key ? (sort.dir < 0 ? ' ▼' : ' ▲') : ''));
+}
+
+function renderReport() {
+  const used = txs.filter(t => t.category_id).map(t => t.date.slice(0, 7)).sort();
+  const now = today().slice(0, 7), rp = document.querySelector('[name=rp]:checked').value;
+  const from = {month: now, year: `${now.slice(0, 4)}-01`, all: used[0], custom: $('#rfrom').value || used[0]}[rp];
+  const to = {month: now, year: now, all: used.at(-1), custom: $('#rto').value || used.at(-1)}[rp];
+  $('#period-label').textContent = from && to ? (from === to ? monthName(from) : `${monthName(from)} – ${monthName(to)}`) : '';
+  if (!from || !to || from > to) {
+    $('#chart').innerHTML = '<p class="muted">Nog geen gecategoriseerde transacties in deze periode.</p>';
+    $('#matrix').innerHTML = '';
+    return;
+  }
+  const months = [];
+  for (let m = from; m <= to; m = shiftMonth(m, 1)) months.push(m);
+  const sum = totals(from, to);
+
+  const cell = (k, m) => { const v = sum[`${k}|${m}`] || 0; return `<td class="${v ? '' : 'zero'}">${v ? fmt(v) : '–'}</td>`; };
+  const row = (k, name, cls, th = esc(name)) => `<tr class="${cls}"><th scope="row">${th}</th>${months.map(m => cell(k, m)).join('')}${cell(k, 'all')}</tr>`;
+  const mainRow = (c, cls) => row(c.id, c.name, cls, subs(c.id).length
+    ? `<button class="expand" data-act="expand" data-id="${c.id}" aria-expanded="${expanded.has(c.id)}"><span class="tw">${expanded.has(c.id) ? '▾' : '▸'}</span>${esc(c.name)}</button>`
+    : `<span class="tw"></span>${esc(c.name)}`);
+  const block = ([s, title]) => {
+    const income = s === 'inkomen' ? 'income' : '';
+    return `<tr class="section ${s === 'sparen' || s === 'inkomen' ? 'green' : ''}"><th colspan="${months.length + 2}">${title}</th></tr>`
+      + tops(s).map(c => mainRow(c, `main ${income}`) + (expanded.has(c.id) ? subs(c.id).map(x => row(x.id, x.name, `sub ${income}`)).join('') : '')).join('')
+      + (tops(s).length > 1 ? row(s, `Totaal ${title.toLowerCase()}`, `subtotal ${income}`) : '');
+  };
+  $('#matrix').innerHTML = `
+    <thead><tr><th></th>${months.map(m => `<th>${monthName(m)}</th>`).join('')}<th>Totaal</th></tr></thead>
+    <tbody>${block(SECTIONS[0])}${block(SECTIONS[1])}${row('total', 'Uitgaven + vaste lasten', 'total')}${block(SECTIONS[2])}${block(SECTIONS[3])}</tbody>`;
+
+  // budget over de hele periode: het maandbudget keer het aantal maanden erin
+  const bars = tops('uitgaven')
+    .map(c => ({name: c.name, v: sum[`${c.id}|all`] || 0, budget: c.budget ? c.budget * months.length : 0}))
+    .sort((a, b) => b.v - a.v);
+  const max = Math.max(1, ...bars.map(b => Math.max(b.v, b.budget)));
+  const latest = txs.reduce((m, t) => t.date > m ? t.date : m, '');
+  // alleen zinvol als de periode eindigt in de lopende maand; anders is de maand toch al voorbij
+  let pace = null;
+  if (to === now && latest) {
+    const lastMonthDays = new Date(+to.slice(0, 4), +to.slice(5, 7), 0).getDate();
+    const dayFrac = latest.startsWith(to) ? +latest.slice(8, 10) / lastMonthDays : (latest > to ? 1 : 0);
+    pace = (months.length - 1 + dayFrac) / months.length;
+  }
+  $('#chart').innerHTML = '<div class="budgets">' + bars.map(({name, v, budget}) => {
+    const tone = budget ? (v > budget ? 'over' : v >= 0.8 * budget ? 'near' : 'ok') : '';
+    return `<div class="budget-bar ${tone}" title="${esc(name)}: ${fmt(v)}${budget ? ` van ${fmt(budget)} budget` : ''}">
+      <div>${esc(name)}</div>
+      <div class="track"><div class="bar" style="width: ${Math.max(0, v) / max * 100}%"></div></div>
+      <div class="num">${fmt(v)}${budget ? ` <span class="muted">van ${fmt(budget)}</span>` : ''}</div>
+    </div>`;
+  }).join('') + (pace !== null ? `<div class="pace" style="left: calc(190px + (100% - 400px) * ${pace})" title="Periode t/m de laatste transactie (${fmtDate(latest)}): ${Math.round(pace * 100)}%"><span>${fmtDate(latest)}</span></div>` : '') + '</div>'
+    + (bars.some(b => b.budget) ? '<div class="legend"><span class="dot ok"></span>ruim binnen budget<span class="dot near"></span>bijna op<span class="dot over"></span>eroverheen</div>' : '');
+}
+
+async function setCategory(id, categoryId) {
+  await api('PATCH', `transactions/${id}`, {category_id: categoryId || null});
+  load();
+}
+
+async function importFile(file) {
+  if (!file) return;
+  const r = await api('POST', 'import', file);
+  $('#status').textContent = `${file.name}: ${r.added} nieuw, ${r.duplicates} al aanwezig`;
+  load();
+}
+
+const actions = {
+  tab(el) {
+    const tab = el.dataset.tab;
+    document.querySelectorAll('header [data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+    for (const id of ['dash', 'tx', 'report', 'budget']) $('#' + id).hidden = id !== tab;
+    window.scrollTo(0, 0);
+  },
+  sort(el) {
+    sort = {key: el.dataset.key, dir: sort.key === el.dataset.key ? -sort.dir : -1};
+    renderTable();
+  },
+  expand(el) {
+    const id = +el.dataset.id;
+    expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+    renderReport();
+  },
+  manual() { $('#manual').hidden = !$('#manual').hidden; },
+  closecats() { $('#cats-box').open = false; },
+  accept: (el, txId) => setCategory(txId, +el.dataset.cat),
+  async nickname(el, txId) {
+    const t = txById(txId);
+    const nickname = prompt(`Bijnaam voor "${t.description}"\nGeldt voor alle transacties met deze naam. Leeg laten = bijnaam weghalen.`, t.nickname ?? '');
+    if (nickname === null) return;
+    await api('POST', 'nicknames', {name: t.description, nickname});
+    load();
+  },
+  async amount(el, txId) {
+    const t = txById(txId);
+    const kind = t.original_cents < 0 ? 'uitgave' : 'inkomen';
+    const input = prompt(`Nieuw bedrag voor "${txName(t)}" (blijft ${kind})\nOrigineel: ${fmt(Math.abs(t.original_cents))}`, (Math.abs(t.cents) / 100).toFixed(2).replace('.', ','));
+    if (input === null) return;
+    const cents = toCents(input);
+    if (cents === null) return alert('Ongeldig bedrag');
+    await api('PATCH', `transactions/${txId}`, {cents});
+    load();
+  },
+  async deltx(el, txId) {
+    if (!confirm(`"${txName(txById(txId))}" verwijderen?\nTerugzetten kan via de prullenbak.`)) return;
+    await api('PATCH', `transactions/${txId}`, {deleted: true});
+    load();
+  },
+  async restore(el, txId) {
+    await api('PATCH', `transactions/${txId}`, {deleted: false});
+    load();
+  },
+  async addsub(el, _, catId) {
+    const name = prompt(`Nieuwe subcategorie in ${label(catId)}`);
+    if (!name) return;
+    await api('POST', 'categories', {parent_id: catId, name});
+    load();
+  },
+  async rename(el, _, catId) {
+    const name = prompt('Nieuwe naam', byId(catId).name);
+    if (!name) return;
+    await api('PATCH', `categories/${catId}`, {name});
+    load();
+  },
+  async delsub(el, _, catId) {
+    if (!confirm(`"${label(catId)}" verwijderen? Transacties gaan terug naar de hoofdcategorie.`)) return;
+    await api('DELETE', `categories/${catId}`);
+    load();
+  },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  actions[el?.dataset.act]?.(el, +el.closest('tr')?.dataset.id, +el.closest('.drop, .cat-row')?.dataset.id);
+});
+document.addEventListener('change', async e => {
+  const {act} = e.target.dataset, tr = e.target.closest('tr');
+  if (act === 'budget') {
+    const cents = e.target.value.trim() ? toCents(e.target.value) : 0;
+    if (cents === null) { alert('Ongeldig bedrag'); return renderBudget(); }
+    await api('POST', 'budgets', {category_id: +e.target.dataset.id, cents});
+    return load();
+  }
+  if (act === 'main') { stayVisible.add(+tr.dataset.id); setCategory(+tr.dataset.id, +e.target.value); }
+  if (act !== 'sub') return;
+  const main = +tr.querySelector('[data-act="main"]').value;
+  let id = e.target.value;
+  if (id === 'new') {
+    const name = prompt(`Nieuwe subcategorie in ${label(main)}`);
+    if (!name) return renderTable();
+    id = (await api('POST', 'categories', {parent_id: main, name})).id;
+  }
+  setCategory(+tr.dataset.id, +id || main);
+});
+document.querySelectorAll('#q, #uncat, #trash, #from, #to, [name=per], [name=dir]').forEach(el => el.addEventListener('input', () => { stayVisible.clear(); renderTable(); }));
+document.querySelectorAll('#rfrom, #rto, [name=rp]').forEach(el => el.addEventListener('input', renderReport));
+$('#file').addEventListener('change', e => { importFile(e.target.files[0]); e.target.value = ''; });
+
+// drag-and-drop: transactierij -> categorie, of CSV-bestand -> pagina
+const clearOver = () => document.querySelectorAll('.over').forEach(d => d.classList.remove('over'));
+document.addEventListener('dragstart', e => {
+  const tr = e.target.closest?.('#rows tr');
+  if (!tr) return;
+  e.dataTransfer.setData('text/x-tx', tr.dataset.id);
+  setTimeout(() => $('#cats-box').open = true);  // categorieën openklappen zodat je kunt droppen
+});
+document.addEventListener('dragover', e => {
+  const files = e.dataTransfer.types.includes('Files'), drop = e.target.closest?.('.drop');
+  clearOver();
+  if (files) e.preventDefault();
+  else if (drop && e.dataTransfer.types.includes('text/x-tx')) { e.preventDefault(); drop.classList.add('over'); }
+});
+document.addEventListener('dragend', clearOver);
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  clearOver();
+  if (e.dataTransfer.files.length) return importFile(e.dataTransfer.files[0]);
+  const drop = e.target.closest?.('.drop'), id = e.dataTransfer.getData('text/x-tx');
+  if (drop && id) setCategory(+id, +drop.dataset.id);
+});
+
+$('#manual').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target.elements, cents = toCents(f.amount.value);
+  if (cents === null) return alert('Ongeldig bedrag');
+  await api('POST', 'transactions', {
+    date: f.date.value, description: f.description.value,
+    cents: (f.sign.value === 'af' ? -1 : 1) * Math.abs(cents), category_id: +f.sub.value || +f.main.value || null,
+  });
+  e.target.reset();
+  f.date.value = today();
+  load();
+});
+$('#manual').elements.main.addEventListener('change', fillManualSub);
+$('#manual').elements.date.value = today();
+load();
+</script>
+</body>
+</html>

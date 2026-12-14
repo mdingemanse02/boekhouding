@@ -1,0 +1,4 @@
+expression Map = "C:\Users\MatthijsDingemanseLa\OneDrive - Laudame Financials\Documenten\prive documenten\boekhouding v1\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e879dc75-4668-4b0e-b98f-39263021a9b7
+
+	annotation PBI_ResultType = Text

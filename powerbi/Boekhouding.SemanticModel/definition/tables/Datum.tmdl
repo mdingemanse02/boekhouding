@@ -1,0 +1,45 @@
+table Datum
+	lineageTag: 9a55e281-e556-4f51-a5bc-df59160fb340
+	dataCategory: Time
+
+	column 'Datum'
+		isKey
+		dataType: dateTime
+		formatString: dd-MM-yyyy
+		lineageTag: e001023c-d27d-48e3-969c-fa401dec30df
+		summarizeBy: none
+		sourceColumn: Datum
+
+	column 'Jaar'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44dc54f9-b820-4fd8-bd23-37e68e4f52bf
+		summarizeBy: none
+		sourceColumn: Jaar
+
+	column 'Maand'
+		dataType: string
+		lineageTag: 96834d33-7f47-444f-9e69-6038db968a98
+		summarizeBy: none
+		sourceColumn: Maand
+
+	column 'Maandnaam'
+		dataType: string
+		lineageTag: 9bff28f7-dbfa-49b0-a5b7-368fdbf583d3
+		summarizeBy: none
+		sourceColumn: Maandnaam
+
+	partition Datum = m
+		mode: import
+		source =
+				let
+				    Start = Date.StartOfMonth(List.Min(Transacties[datum])),
+				    Eind = Date.EndOfMonth(List.Max(Transacties[datum])),
+				    Dagen = List.Dates(Start, Duration.Days(Eind - Start) + 1, #duration(1, 0, 0, 0)),
+				    Tabel = Table.FromList(Dagen, Splitter.SplitByNothing(), type table [Datum = date]),
+				    Jaar = Table.AddColumn(Tabel, "Jaar", each Date.Year([Datum]), Int64.Type),
+				    Maand = Table.AddColumn(Jaar, "Maand", each Date.ToText([Datum], "yyyy-MM"), type text),
+				    Naam = Table.AddColumn(Maand, "Maandnaam", each Date.ToText([Datum], "MMMM", "nl-NL"), type text)
+				in
+				    Naam
+
