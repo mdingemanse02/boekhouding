@@ -4,8 +4,6 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      - "8765:8765"
-    environment:
-      PASSWORD: ${PASSWORD:?Zet PASSWORD als environment variable in de Portainer-stack}
+      - "127.0.0.1:8765:8765"   # alleen via de proxy met wachtwoord, niet direct vanaf internet
     volumes:
       - /opt/boekhouding:/data   # boekhouding.db staat hier op de VPS, buiten de container

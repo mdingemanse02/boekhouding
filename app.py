@@ -1,7 +1,5 @@
 """Lokale boekhouding op basis van ING-exports. Start: python app.py"""
-import base64
 import csv
-import hmac
 import io
 import json
 import os
@@ -16,10 +14,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 PORT = 8765
-# Gezet (Docker/VPS): luistert op alle adressen en vraagt gebruiker 'boekhouding' + dit wachtwoord.
-# Niet gezet: alleen bereikbaar vanaf deze computer.
-PASSWORD = os.environ.get('PASSWORD')
-AUTH = PASSWORD and b'Basic ' + base64.b64encode(f'boekhouding:{PASSWORD}'.encode())
+# Docker zet 0.0.0.0; de app heeft zelf geen login, dus alleen achter een proxy met wachtwoord draaien
+BIND = os.environ.get('BIND', '127.0.0.1')
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS categories(
@@ -322,14 +318,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self): self.dispatch('DELETE')
 
     def dispatch(self, method):
-        if PASSWORD and not hmac.compare_digest(self.headers.get('Authorization', '').encode(), AUTH):
-            self.send_response(401)
-            self.send_header('WWW-Authenticate', 'Basic realm="Boekhouding", charset="UTF-8"')
-            self.send_header('Content-Length', '0')
-            return self.end_headers()
         # alleen verzoeken van de eigen pagina (tegen andere websites die deze server aanroepen)
         host, origin = self.headers.get('Host'), self.headers.get('Origin')
-        if (not PASSWORD and host not in LOCAL) or (origin and origin.split('//')[-1] != host):
+        if (BIND == '127.0.0.1' and host not in LOCAL) or (origin and origin.split('//')[-1] != host):
             return self.reply(403, {'error': 'Verboden'})
         if method == 'GET' and self.path == '/':
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
@@ -366,10 +357,10 @@ if __name__ == '__main__':
     # op Windows laat SO_REUSEADDR een tweede instantie stilletjes dezelfde poort delen; dan liever een duidelijke fout
     HTTPServer.allow_reuse_address = os.name != 'nt'
     try:
-        server = HTTPServer(('0.0.0.0' if PASSWORD else '127.0.0.1', PORT), Handler)
+        server = HTTPServer((BIND, PORT), Handler)
     except OSError:
         sys.exit(f'Poort {PORT} is al in gebruik: de app draait waarschijnlijk al. Sluit dat venster eerst.')
-    if not PASSWORD:
+    if BIND == '127.0.0.1':
         webbrowser.open(url)
     try:
         server.serve_forever()
