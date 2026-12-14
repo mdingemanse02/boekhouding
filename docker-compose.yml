@@ -3,7 +3,15 @@ services:
     build: .
     restart: unless-stopped
     init: true
-    ports:
-      - "127.0.0.1:8765:8765"   # alleen via de proxy met wachtwoord, niet direct vanaf internet
     volumes:
       - /opt/boekhouding:/data   # boekhouding.db staat hier op de VPS, buiten de container
+    # geen ports: alleen bereikbaar via de tunnel hieronder
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Zet TUNNEL_TOKEN als environment variable in de Portainer-stack}
+    depends_on:
+      - boekhouding

@@ -40,4 +40,4 @@ python test_app.py
 
 ## Op een server (Docker/Portainer)
 
-Portainer → Stacks → Add stack → **Repository** met deze repo. De app heeft zelf geen login: zet er een reverse proxy met HTTPS en wachtwoord voor, die de `Host`-header doorgeeft (Nginx Proxy Manager, Traefik en Caddy doen dat standaard). De poort luistert alleen op `127.0.0.1:8765` van de VPS; draait de proxy zelf in Docker, haal dan `ports` weg en zet beide containers in hetzelfde netwerk. De database staat op de VPS in `/opt/boekhouding/boekhouding.db` (niet in git): zet je bestaande `boekhouding.db` daar neer vóór de eerste start en neem die map mee in je backups.
+Portainer → Stacks → Add stack → **Repository** met deze repo, environment variable `TUNNEL_TOKEN` = het token van je Cloudflare Tunnel. In Cloudflare bij de tunnel een public hostname toevoegen met service `http://boekhouding:8765`. De app heeft zelf geen login en geen open poort: zet er Cloudflare Access (of een ander wachtwoord) voor. De database staat op de VPS in `/opt/boekhouding/boekhouding.db` (niet in git): zet je bestaande `boekhouding.db` daar neer vóór de eerste start en neem die map mee in je backups.
