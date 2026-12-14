@@ -322,9 +322,10 @@ class Handler(BaseHTTPRequestHandler):
         host, origin = self.headers.get('Host'), self.headers.get('Origin')
         if (BIND == '127.0.0.1' and host not in LOCAL) or (origin and origin.split('//')[-1] != host):
             return self.reply(403, {'error': 'Verboden'})
-        if method == 'GET' and self.path == '/':
+        # '/' lokaal, '/boekhouding' als de tunnel het pad doorgeeft
+        if method == 'GET' and re.fullmatch(r'(/[\w-]+)?/?', self.path):
             return self.reply(200, (HERE / 'index.html').read_bytes(), 'text/html; charset=utf-8')
-        m = re.fullmatch(r'/api/(\w+)(?:/(\d+))?', self.path)
+        m = re.fullmatch(r'(?:/[\w-]+)?/api/(\w+)(?:/(\d+))?', self.path)
         route = m and ROUTES.get((method, m[1]))
         if not route:
             return self.reply(404, {'error': 'Niet gevonden. Draait de nieuwste versie? Stop de app (Ctrl+C) en start python app.py opnieuw.'})
