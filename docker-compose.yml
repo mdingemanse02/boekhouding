@@ -5,13 +5,9 @@ services:
     init: true
     volumes:
       - /opt/boekhouding:/data   # boekhouding.db staat hier op de VPS, buiten de container
-    # geen ports: alleen bereikbaar via de tunnel hieronder
+    networks: [tunnel]           # geen ports: alleen bereikbaar via je bestaande cloudflared
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Zet TUNNEL_TOKEN als environment variable in de Portainer-stack}
-    depends_on:
-      - boekhouding
+networks:
+  tunnel:
+    external: true
+    name: ${TUNNEL_NETWORK:?Zet TUNNEL_NETWORK op het netwerk van je cloudflared-container}
