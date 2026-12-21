@@ -1,4 +1,10 @@
 """python test_app.py — controleert import, deduplicatie en behoud van categorieën."""
+import socket
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import app
 from app import connect, get_data, import_csv, match_key, paid_at, set_budget, update_transaction
 
 EN = b'''"Date";"Name / Description";"Account";"Counterparty";"Code";"Debit/credit";"Amount (EUR)";"Transaction type";"Notifications";"Resulting balance";"Tag"
@@ -55,4 +61,11 @@ assert paid_at('2026-09-12', 'Date/time: 12-09-2026 08:27:32 Value date: 12/09/2
 assert paid_at('2026-09-14', 'Description: Decl. 09-2026 Reference: 6000221BD0033ING') == ('2026-09-14', '')
 assert paid_at('2026-09-14', 'Description: concert 01-01-2020 20:00') == ('2026-09-14', '')  # te ver terug
 assert paid_at('2026-09-14', 'Description: order 45-13-2026 20:00') == ('2026-09-14', '')  # geen echte datum
+# een stille verbinding mag andere verzoeken niet blokkeren
+app.DB = db
+server = ThreadingHTTPServer(('127.0.0.1', 0), app.Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with socket.create_connection(server.server_address):
+    req = urllib.request.Request(f'http://127.0.0.1:{server.server_port}/api/data', headers={'Host': f'127.0.0.1:{app.PORT}'})
+    assert urllib.request.urlopen(req, timeout=5).status == 200
 print('ok')

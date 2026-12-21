@@ -6,10 +6,11 @@ import os
 import re
 import sqlite3
 import sys
+import threading
 import webbrowser
 from datetime import date, timedelta
 from decimal import Decimal
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -103,7 +104,7 @@ MOMENT = re.compile(r'(\d{2})[-/](\d{2})[-/](\d{4})\s+(?:(?:Time|Tijd):\s*)?(\d{
 
 
 def connect(path):
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path, check_same_thread=False)  # de server gebruikt hem alleen achter LOCK
     db.row_factory = sqlite3.Row
     if (db.execute('PRAGMA user_version').fetchone()[0] == 0
             and db.execute("SELECT 1 FROM sqlite_master WHERE name = 'categories'").fetchone()):
@@ -301,6 +302,7 @@ ROUTES = {
     ('POST', 'budgets'): set_budget,
 }
 LOCAL = {f'127.0.0.1:{PORT}', f'localhost:{PORT}'}
+LOCK = threading.Lock()  # één databaseverbinding, dus één verzoek tegelijk
 
 
 def export_powerbi():
@@ -332,9 +334,12 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(int(self.headers.get('Content-Length') or 0))
         try:
             body = raw if m[1] == 'import' else json.loads(raw or b'{}')
-            self.reply(200, route(DB, body, m[2] and int(m[2])))
+            with LOCK:
+                result = route(DB, body, m[2] and int(m[2]))
+            self.reply(200, result)
             if method != 'GET':
-                export_powerbi()
+                with LOCK:
+                    export_powerbi()
         except (ValueError, sqlite3.IntegrityError) as e:
             self.reply(400, {'error': str(e)})
 
@@ -347,18 +352,20 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def log_message(self, *args):
-        pass
+        if BIND != '127.0.0.1':  # in de containerlog zie je zo of verzoeken aankomen
+            super().log_message(*args)
 
 
 if __name__ == '__main__':
     DB = connect(os.environ.get('DB_PATH') or HERE / 'boekhouding.db')
     export_powerbi()
-    url = f'http://127.0.0.1:{PORT}'
+    url = f'http://{BIND}:{PORT}'
     print(f'Boekhouding draait op {url} (Ctrl+C om te stoppen)')
     # op Windows laat SO_REUSEADDR een tweede instantie stilletjes dezelfde poort delen; dan liever een duidelijke fout
-    HTTPServer.allow_reuse_address = os.name != 'nt'
+    ThreadingHTTPServer.allow_reuse_address = os.name != 'nt'
     try:
-        server = HTTPServer((BIND, PORT), Handler)
+        # threads: anders legt één openstaande verbinding zonder verzoek (proxy, browser) de hele app stil
+        server = ThreadingHTTPServer((BIND, PORT), Handler)
     except OSError:
         sys.exit(f'Poort {PORT} is al in gebruik: de app draait waarschijnlijk al. Sluit dat venster eerst.')
     if BIND == '127.0.0.1':
